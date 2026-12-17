@@ -9,7 +9,7 @@ python app.py
 - Admin: http://localhost:3000/admin
 
 ## Admin login
-Username `Sravani`, password `Sravani@TSCS` (first run only).
+Set the login with ADMIN_USER and ADMIN_PASSWORD before the first run.
 Change the password in the admin page: **Password** in the left menu. After that the new password is
 stored (hashed) in store.db. `ADMIN_USER` / `ADMIN_PASSWORD` only set the login when a new store.db is created.
 If you forget the password, delete the `admin` row (or the whole store.db if you have no orders) and restart.
@@ -48,13 +48,3 @@ If you forget the password, delete the `admin` row (or the whole store.db if you
 ## Before going live
 - Change the admin password, use HTTPS, run with gunicorn (`gunicorn app:app`)
 - Online payments (UPI/cards) are not included; add Razorpay or Stripe in create_order()
-
-## Deploy on Render
-1. Push this folder to a GitHub repo. `.gitignore` keeps `mail.env` (your password) out of Git.
-2. In Render: **New > Blueprint**, pick the repo. It reads `render.yaml`.
-3. Enter `ADMIN_PASSWORD` and `SMTP_PASSWORD` when asked (or later under Environment).
-4. The database, uploaded pictures and saved emails live on the persistent disk at `/var/data` (`DATA_DIR`),
-   so they survive redeploys. The first deploy copies the bundled `store.db` there.
-5. Open your `https://sugar-vault-shop.onrender.com` URL; admin is at `/admin`.
-- Render's free plan has no persistent disk, so use the `starter` plan (as in `render.yaml`), or the data resets on each deploy.
-- Keep a single gunicorn worker (SQLite). Without `mail.env`, set the SMTP_* values in the Render dashboard instead.

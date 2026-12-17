@@ -37,21 +37,10 @@ def load_env_file():
 
 
 load_env_file()
-# On Render, set DATA_DIR to the persistent disk mount (e.g. /var/data) so the database,
-# uploaded pictures and saved emails survive redeploys. Locally it defaults to the project folder.
-DATA_DIR = os.environ.get("DATA_DIR", "").strip()
-if DATA_DIR:
-    os.makedirs(DATA_DIR, exist_ok=True)
-    DB_PATH = os.path.join(DATA_DIR, "store.db")
-    UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
-    # First deploy: start from the bundled store.db so existing products are kept
-    _seed = os.path.join(BASE, "store.db")
-    if not os.path.exists(DB_PATH) and os.path.exists(_seed):
-        import shutil
-        shutil.copyfile(_seed, DB_PATH)
-else:
-    DB_PATH = os.path.join(BASE, "store.db")
-    UPLOAD_DIR = os.path.join(BASE, "public", "uploads")
+# On Render, set DATA_DIR to a persistent disk (e.g. /var/data) so orders and pictures survive restarts
+DATA_DIR = os.environ.get("DATA_DIR", "")
+DB_PATH = os.path.join(DATA_DIR or BASE, "store.db")
+UPLOAD_DIR = os.path.join(DATA_DIR, "uploads") if DATA_DIR else os.path.join(BASE, "public", "uploads")
 IMG_DIR = os.path.join(BASE, "public", "img")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 TOKEN_TTL = 8 * 60 * 60
@@ -71,20 +60,15 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Sravani@TSCS")
 # Email (see mail.env). Without SMTP_PASSWORD no real mail is sent: copies are saved in the outbox/ folder.
 SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
-SMTP_USER = os.environ.get("SMTP_USER", "b21ec073@kitsw.ac.in")
-SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").replace(" ", "")  # app passwords are shown with spaces
-ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "b21ec073@kitsw.ac.in")
+SMTP_USER = os.environ.get("SMTP_USER", "saidhanushreddy1611@gmail.com")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "wuqq mqia nmdx krlp")
+ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "saidhanushreddy1611@gmail.com")
 MAIL_FROM_NAME = os.environ.get("MAIL_FROM_NAME", "Sugar Vault")
 MAIL_ON = bool(SMTP_PASSWORD)
 OUTBOX = os.path.join(DATA_DIR or BASE, "outbox")
 MAIL_LAST = {"ok": None, "when": "", "error": ""}
 
 app = Flask(__name__, static_folder="public", static_url_path="")
-
-
-@app.route("/uploads/<path:name>")
-def uploaded_file(name):
-    return send_from_directory(UPLOAD_DIR, name)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 MAX_IMAGE = 3 * 1024 * 1024
 
@@ -170,6 +154,8 @@ def init_db():
     if conn.execute("SELECT COUNT(*) FROM products WHERE cat = 'Extras'").fetchone()[0] == 0:
         conn.executemany("INSERT INTO products (n, d, p, e, cat, stock) VALUES (?,?,?,?,?,?)", EXTRAS)
     if conn.execute("SELECT COUNT(*) FROM admin").fetchone()[0] == 0:
+        if os.environ.get("RENDER") and not os.environ.get("ADMIN_PASSWORD"):
+            raise RuntimeError("Set ADMIN_PASSWORD in Render > Environment, then redeploy.")
         conn.execute("INSERT INTO admin (id, username, pw_hash) VALUES (1, ?, ?)",
                      (ADMIN_USER, generate_password_hash(ADMIN_PASSWORD)))
     conn.commit()
@@ -264,6 +250,11 @@ def home():
 @app.get("/admin/")
 def admin_page():
     return send_from_directory(app.static_folder, "admin.html")
+
+
+@app.get("/uploads/<path:name>")
+def uploaded(name):
+    return send_from_directory(UPLOAD_DIR, name)
 
 
 @app.get("/favicon.ico")
@@ -944,4 +935,4 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 3000))
     print(f"Store: http://localhost:{port}   Admin: http://localhost:{port}/admin")
     print("Email:", f"sending from {SMTP_USER}" if MAIL_ON else "not set up yet (copies are saved in the outbox folder, see mail.env)")
-    app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port)
+    app.run(host="127.0.0.1", port=port)
