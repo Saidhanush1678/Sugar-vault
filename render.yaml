@@ -1,0 +1,35 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: sugar-vault-shop
+    runtime: python
+    plan: starter            # persistent disks need a paid plan (free plans lose store.db on every deploy)
+    buildCommand: pip install -r requirements.txt
+    # One worker + threads: the app uses SQLite, so avoid multiple processes writing at once
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DATA_DIR
+        value: /var/data
+      - key: ADMIN_USER
+        value: Sravani
+      - key: ADMIN_PASSWORD
+        sync: false          # Render asks you for this on first deploy
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: b21ec073@kitsw.ac.in
+      - key: SMTP_PASSWORD
+        sync: false          # paste your Gmail app password in the Render dashboard
+      - key: ADMIN_EMAIL
+        value: b21ec073@kitsw.ac.in
+      - key: MAIL_FROM_NAME
+        value: Sugar Vault
+    disk:
+      name: sugar-vault-data
+      mountPath: /var/data
+      sizeGB: 1

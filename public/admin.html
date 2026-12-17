@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard | Sugar Vault</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141a18;--side:#141a18;--card:#1c2522;--card2:#222d29;--ink:#f1f5f2;--mute:#9db0a7;--green:#2e8b57;--green2:#3aa56a;--line:#2b3834;--danger:#e0605a;--warn:#e0a63a;--on-green:#fff;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f3f7f4;--side:#fff;--card:#fff;--card2:#eef4f0;--ink:#14201b;--mute:#5d7068;--green:#2e8b57;--green2:#2a7d4e;--line:#d8e3dc;--danger:#c2413b;--warn:#a8720f;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:400 16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--green2);outline-offset:2px}
+input,select{padding:.55rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);min-width:0}
+.btn{border:0;border-radius:999px;padding:.5rem 1.05rem;font-weight:600;background:var(--green);color:var(--on-green)}
+.btn:hover{background:var(--green2)}
+.btn.ghost{background:none;border:1px solid var(--green);color:var(--ink)}
+.btn.ghost:hover{background:var(--card2)}
+.btn.danger{background:none;border:1px solid var(--danger);color:var(--danger)}
+.btn.sm{padding:.3rem .8rem;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.mute{color:var(--mute)}
+.err{color:var(--danger);min-height:1.4em;font-weight:600}
+.ok{color:var(--green2);font-weight:600}
+.serif{font-family:"Playfair Display",Georgia,serif}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:1.2rem}
+.lcard{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:2rem}
+.lcard .brand{font-size:2.4rem;color:var(--green2);line-height:1}
+.sub{letter-spacing:.14em;font-size:.72rem;font-weight:600;color:var(--mute);text-transform:uppercase;margin:.3rem 0 1.4rem}
+.stack{display:flex;flex-direction:column;gap:.7rem}
+.stack label{font-size:.85rem;font-weight:600;color:var(--mute)}
+.stack input{width:100%;margin-top:.2rem}
+/* shell */
+.shell{display:grid;grid-template-columns:290px 1fr;min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:2rem 1.2rem 1.4rem;display:flex;flex-direction:column;gap:1.4rem;position:sticky;top:0;height:100vh}
+.side .brand{font-size:2.3rem;color:var(--green2);line-height:1;padding:0 .6rem}
+.side .sub{padding:0 .6rem;margin:.35rem 0 0}
+nav{display:flex;flex-direction:column;gap:.35rem;overflow:auto;flex:1}
+nav button{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;background:none;border:0;color:var(--ink);font-weight:500;font-size:1.02rem;padding:.8rem 1rem;border-radius:14px}
+nav button:hover{background:var(--card2)}
+nav button.on{background:var(--green);color:var(--on-green);font-weight:700;box-shadow:0 8px 22px rgba(46,139,87,.28)}
+nav svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .n{margin-left:auto;font-size:.8rem;font-weight:700;background:var(--card2);color:var(--ink);border-radius:999px;padding:.05rem .6rem;border:1px solid var(--line)}
+nav button.on .n{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
+#logout{width:100%;border:1.5px solid var(--green);background:none;color:var(--ink);border-radius:18px;padding:.85rem;font-weight:600;font-size:1.05rem;display:flex;gap:.6rem;justify-content:center;align-items:center}
+#logout:hover{background:var(--card2)}
+#logout svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.main{padding:2rem 2.4rem 5rem;min-width:0}
+.top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start;margin-bottom:1.6rem}
+.top h1{font-size:2.5rem;font-weight:700;letter-spacing:-.02em}
+.top p{margin:.5rem 0 0;font-size:1.15rem}
+.who{display:flex;align-items:center;gap:.9rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.6rem 1.6rem .6rem .7rem}
+.av{width:56px;height:56px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;font-size:1.5rem;font-family:"Playfair Display",serif}
+.who b{display:block;font-size:1.1rem}
+.who span{color:var(--mute);font-size:.92rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.1rem;margin-bottom:1.6rem}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:1.4rem 1.5rem;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+.stat .l{display:flex;justify-content:space-between;gap:.5rem;font-size:1.1rem;font-weight:500;line-height:1.3}
+.stat .l svg{width:28px;height:28px;stroke:var(--green2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.stat .v{font-size:3.4rem;font-weight:700;line-height:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:1.6rem;margin-bottom:1.6rem}
+.panel h2{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;margin-bottom:1.1rem}
+.phead{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
+.phead h2{margin:0}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap}
+.thead,.trow{display:grid;gap:.8rem;align-items:center}
+.cols-o{grid-template-columns:1.1fr 1.4fr 1.7fr .8fr 1.1fr 1.2fr}
+.thead{background:var(--green);color:#fff;font-weight:700;border-radius:18px;padding:1rem 1.3rem;margin-bottom:.3rem}
+.trow{padding:.95rem 1.3rem;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow.off{opacity:.55}
+.cell small{display:block;color:var(--mute);font-size:.85rem}
+.acts{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font-weight:700;font-size:.85rem;border-radius:999px;padding:.2rem .85rem;background:rgba(46,139,87,.18);color:var(--green2)}
+.chip.new{background:rgba(224,166,58,.18);color:var(--warn)}
+.chip.shipped{background:rgba(58,134,224,.18);color:#4f9be8}
+.chip.cancelled{background:rgba(224,96,90,.16);color:var(--danger)}
+.empty{padding:2rem 0;text-align:center;color:var(--mute)}
+/* products */
+.cols-d{grid-template-columns:2fr 1fr 1fr 1fr}
+.cols-s{grid-template-columns:84px 2fr 1fr 1.4fr 1.6fr}
+.cols-p{grid-template-columns:84px 1.4fr 1.6fr 1fr .7fr .7fr 1.5fr}
+.thumb{width:72px;height:72px;border-radius:14px;object-fit:cover;background:var(--card2);border:1px solid var(--line);display:block}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:.8rem;align-items:end}
+.form label{font-size:.85rem;font-weight:600;color:var(--mute)}
+.form input{width:100%;margin-top:.2rem}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.pick img{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+input[type=file]{padding:.35rem;max-width:100%}
+.themebtn{position:fixed;right:1.2rem;bottom:1.2rem;z-index:5;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.55rem 1.3rem;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.tabbar{display:none}
+#toast{position:fixed;top:calc(1.2rem + env(safe-area-inset-top,0px));right:1.2rem;z-index:20;max-width:min(380px,calc(100% - 2.4rem));background:#1f6f45;color:#fff;border-radius:18px;padding:1rem 1.3rem;box-shadow:0 18px 44px rgba(0,0,0,.45);transform-origin:top;transform:perspective(700px) rotateX(-85deg) translateY(-30px);opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.2,.9,.3,1.3),opacity .3s;cursor:pointer;text-align:left;border:0;font:inherit}
+#toast.on{transform:none;opacity:1;pointer-events:auto}
+#toast b{display:block;font-size:1.1rem}#toast span{opacity:.92;font-size:.92rem}
+#toast .bell{display:inline-block;transform-origin:50% 0;animation:ring 1s ease-in-out 2}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(22deg)}30%{transform:rotate(-20deg)}45%{transform:rotate(14deg)}60%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
+.trow.fresh{animation:flipin .8s cubic-bezier(.2,.9,.3,1.2),glow 7s ease-out}
+@keyframes flipin{from{opacity:0;transform:perspective(800px) rotateX(-70deg) translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes glow{from{background:rgba(58,165,106,.32)}to{background:transparent}}
+.topr{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.livedot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--green2);margin-right:.45rem;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.mailrow{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:1100px){
+.cols-o,.cols-p,.cols-d,.cols-s{grid-template-columns:1fr 1fr}
+.thead{display:none}
+.trow{border:1px solid var(--line);border-radius:16px;margin-bottom:.7rem;background:var(--card2)}
+.acts{justify-content:flex-start}
+}
+@media (max-width:860px){
+.shell{grid-template-columns:minmax(0,1fr)}
+.side{position:static;height:auto;padding:1rem;min-width:0}
+nav{flex-direction:row;overflow-x:auto;flex:none}
+nav button{white-space:nowrap;width:auto;padding:.6rem .9rem}
+#logout{width:auto;align-self:flex-start;padding:.55rem 1.2rem}
+.main{padding:1.2rem 1rem 5rem}
+.stats{grid-template-columns:1fr 1fr}.stat{min-height:130px;padding:1rem}.stat .v{font-size:2.6rem}.who{padding-right:1rem}.panel{padding:1rem}
+.top h1{font-size:2rem}
+.cols-o,.cols-p,.cols-d,.cols-s{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+<div class="lcard">
+<div class="brand serif">Sugar Vault</div>
+<div class="sub">Candy &amp; chocolate store</div>
+<form class="stack" id="loginForm">
+<label>Username<input type="text" id="user" autocomplete="username" required></label>
+<label>Password<input type="password" id="pw" autocomplete="current-password" required></label>
+<button class="btn" type="submit">Log in</button>
+<p class="err" id="loginErr" role="alert"></p>
+</form>
+</div>
+</div>
+
+<div class="shell" id="shell" hidden>
+<aside class="side">
+<div><div class="brand serif">Sugar Vault</div><div class="sub">Candy &amp; chocolate store</div></div>
+<nav id="nav" aria-label="Admin sections"></nav>
+<button id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+</aside>
+
+<div class="main">
+<div class="top">
+<div><h1 id="title">Dashboard</h1><p class="mute" id="welcome"></p></div>
+<div class="topr"><button class="btn ghost sm" id="snd" aria-pressed="true">🔔 Sound on</button>
+<div class="who"><div class="av" id="av">S</div><div><b id="whoName">Admin</b><span><i class="livedot" aria-hidden="true"></i>Live</span></div></div></div>
+</div>
+
+<section id="v-dashboard">
+<div class="stats" id="stats"></div>
+<div class="panel"><h2>Latest orders</h2><div id="latest"></div></div>
+<div class="panel"><h2>Email to customers</h2>
+<div class="mailrow"><p id="mailInfo" class="mute" style="margin:0"></p><button class="btn ghost sm" id="mailTest">Send test email</button></div>
+<p id="mailMsg" role="status" style="margin:.6rem 0 0"></p></div>
+</section>
+
+<section id="v-products" hidden>
+<div class="panel">
+<h2>Add product</h2>
+<form class="form" id="addForm">
+<label>Picture<div class="pick"><img id="aPrev" alt="" src="/img/default.svg"><input id="aF" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></div></label>
+<label>Name<input id="aN" required maxlength="80"></label>
+<label>Description<input id="aD" maxlength="120"></label>
+<label>Category<input id="aC" list="cats" required maxlength="40"></label>
+<datalist id="cats"></datalist>
+<label>Price (₹)<input id="aP" type="number" min="0" step="1" required></label>
+<label>Stock<input id="aS" type="number" min="0" step="1" required></label>
+<button class="btn" type="submit">Add product</button>
+</form>
+</div>
+<div class="panel">
+<h2>Products</h2>
+<p class="mute">Stock goes down with every order. When it reaches 0 the product is removed automatically. Click a picture to change it.</p>
+<div class="thead cols-p"><span>Picture</span><span>Name</span><span>Description</span><span>Category</span><span>Price ₹</span><span>Stock</span><span>Actions</span></div>
+<div id="plist"></div>
+</div>
+</section>
+
+<section id="v-orders" hidden>
+<div class="panel">
+<div class="phead"><h2 id="oTitle">Orders</h2>
+<div class="tools"><button class="btn ghost sm" id="xo">Download orders (Excel)</button><button class="btn ghost sm" id="xi">Download items (Excel)</button></div></div>
+<div class="thead cols-o"><span>Order</span><span>Customer</span><span>Items</span><span>Total</span><span>Status</span><span>Actions</span></div>
+<div id="olist"></div>
+</div>
+</section>
+
+<section id="v-done" hidden>
+<div class="panel">
+<h2>Sold out (all stock finished)</h2>
+<p class="mute">These products reached 0 stock and were removed from the shop automatically. Enter the new stock and press Restock to put one back on sale.</p>
+<div id="sold"></div>
+</div>
+<div class="panel">
+<div class="phead"><h2>Delivered items</h2><div class="tools"><button class="btn ghost sm" id="xdo">Download orders (Excel)</button><button class="btn ghost sm" id="xdi">Download items (Excel)</button></div></div>
+<div class="thead cols-d"><span>Product</span><span>Delivered qty</span><span>Orders</span><span>Amount</span></div>
+<div id="dlv"></div>
+</div>
+</section>
+
+<section id="v-bin" hidden>
+<div class="panel">
+<div class="phead"><h2>Recycle bin</h2><button class="btn danger sm" id="emptyBin">Empty bin</button></div>
+<p class="mute">Deleted orders wait here. Restore one to bring it back, or delete it forever.</p>
+<div class="thead cols-o"><span>Order</span><span>Customer</span><span>Items</span><span>Total</span><span>Status</span><span>Actions</span></div>
+<div id="blist"></div>
+</div>
+</section>
+
+<section id="v-password" hidden>
+<div class="panel" style="max-width:520px">
+<h2>Change password</h2>
+<form class="stack" id="pwForm">
+<label>Current password<input type="password" id="pwOld" autocomplete="current-password" required></label>
+<label>New password (at least 8 characters)<input type="password" id="pwNew" autocomplete="new-password" minlength="8" required></label>
+<label>Confirm new password<input type="password" id="pwNew2" autocomplete="new-password" minlength="8" required></label>
+<button class="btn" type="submit" style="align-self:flex-start">Change password</button>
+<p id="pwMsg" role="status"></p>
+</form>
+</div>
+</section>
+</div>
+</div>
+
+<button class="themebtn" id="theme">Light</button>
+<button id="toast" type="button" role="alert" aria-live="assertive"></button>
+
+<script>
+var $=function(s){return document.querySelector(s);};
+var token='',me='';
+try{token=sessionStorage.getItem('sv_token')||'';me=sessionStorage.getItem('sv_user')||'';}catch(e){}
+var D={products:[],orders:[],bin:[],sold:[]},view='dashboard';
+function el(t,txt,cls){var e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+var ICON={
+done:'<path d="M20 6L9 17l-5-5"/><circle cx="12" cy="12" r="10"/>',
+dashboard:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+products:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+new:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+shipped:'<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>',
+delivered:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+cancelled:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+all:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+bin:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',
+password:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 4 2.5 4 6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+warn:'<path d="M12 3l10 18H2L12 3zM12 10v5M12 18v.01"/>'};
+function svg(k){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICON[k];return s;}
+var NAV=[['dashboard','Dashboard'],['products','Products'],['new','Ordered items'],['shipped','Shipped items'],['delivered','Delivered items'],['done','Completed items'],['cancelled','Cancelled'],['all','All orders'],['bin','Recycle bin'],['password','Password']];
+var LABEL={new:'Ordered',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'};
+var TITLES={dashboard:'Dashboard',products:'Products',new:'Ordered items',shipped:'Shipped items',delivered:'Delivered items',done:'Completed items',cancelled:'Cancelled orders',all:'All orders',bin:'Recycle bin',password:'Change password'};
+
+/* ---- api helpers ---- */
+function api(method,url,body){
+return fetch(url,{method:method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined})
+.then(function(r){return r.json().then(function(j){if(r.status===401){logout();throw new Error('Please log in again');}if(!r.ok)throw new Error(j.error||'Error');return j;});});}
+function fail(e){alert(e.message);}
+function download(url,name){
+return fetch(url,{headers:{'Authorization':'Bearer '+token}}).then(function(r){
+if(r.status===401){logout();throw new Error('Please log in again');}
+if(!r.ok)return r.json().then(function(j){throw new Error(j.error||'Download failed');});
+return r.blob();}).then(function(b){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);}).catch(fail);}
+function upload(file){
+if(file.size>3*1024*1024)return Promise.reject(new Error('Picture is too big (limit 3 MB)'));
+var f=new FormData();f.append('file',file);
+return fetch('/api/admin/upload',{method:'POST',headers:{'Authorization':'Bearer '+token},body:f})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Upload failed');return j.url;});});}
+
+/* ---- theme ---- */
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);$('#theme').textContent=t==='dark'?'Light':'Dark';try{localStorage.setItem('sv_theme',t);}catch(e){}}
+var saved='dark';try{saved=localStorage.getItem('sv_theme')||'dark';}catch(e){}
+setTheme(saved);
+$('#theme').addEventListener('click',function(){setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');});
+
+/* ---- navigation ---- */
+function counts(){var c={new:0,shipped:0,delivered:0,cancelled:0};D.orders.forEach(function(o){c[o.status]++;});return c;}
+function drawNav(){
+var nav=$('#nav');nav.textContent='';var c=counts();
+NAV.forEach(function(n){
+var b=el('button');b.className=view===n[0]?'on':'';b.appendChild(svg(ICON[n[0]]?n[0]:'all'));b.appendChild(document.createTextNode(n[1]));
+var num=n[0]==='done'?D.sold.length:n[0]==='all'?D.orders.length:n[0]==='bin'?D.bin.length:c[n[0]];
+if(num!==undefined&&n[0]!=='products'&&n[0]!=='dashboard'&&n[0]!=='password')b.appendChild(el('span',String(num),'n'));
+if(view===n[0])b.setAttribute('aria-current','page');
+b.addEventListener('click',function(){go(n[0]);});nav.appendChild(b);});}
+function go(v){
+view=v;
+['dashboard','products','orders','bin','password','done'].forEach(function(s){$('#v-'+s).hidden=true;});
+var sec=(v==='dashboard'||v==='products'||v==='bin'||v==='password'||v==='done')?v:'orders';
+$('#v-'+sec).hidden=false;
+$('#title').textContent=TITLES[v];document.title=TITLES[v]+' | Sugar Vault';
+$('#welcome').textContent=v==='dashboard'?'Welcome back '+me+'!':'';
+render();}
+function render(){drawNav();
+if(view==='dashboard')drawDash();else if(view==='products')drawProducts();else if(view==='bin')drawBin();else if(view==='done')drawDone();else if(view!=='password')drawOrders();}
+
+/* ---- dashboard ---- */
+function stat(label,val,icon){var c=el('div',undefined,'stat'),l=el('div',undefined,'l');l.appendChild(el('span',label));l.appendChild(svg(icon));c.appendChild(l);c.appendChild(el('div',String(val),'v'));return c;}
+function sameDay(iso){var a=new Date(iso),b=new Date();return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();}
+function drawDash(){
+var box=$('#stats');box.textContent='';var c=counts();
+box.appendChild(stat("Today's orders",D.orders.filter(function(o){return sameDay(o.createdAt);}).length,'new'));
+box.appendChild(stat('Active products',D.products.filter(function(p){return p.visible;}).length,'products'));
+box.appendChild(stat('Waiting to ship',c.new,'clock'));
+box.appendChild(stat('Low stock items',D.products.filter(function(p){return p.stock<=5;}).length,'warn'));
+var l=$('#latest');l.textContent='';
+var head=el('div',undefined,'thead cols-o');['Order','Customer','Items','Total','Status','Actions'].forEach(function(t){head.appendChild(el('span',t));});l.appendChild(head);
+drawOrderRows(l,D.orders.slice(0,5),'No orders yet.',false);}
+
+/* ---- orders ---- */
+function fmt(n){return '₹'+Number(n).toLocaleString('en-IN');}
+function cell(){var c=el('div',undefined,'cell');for(var i=0;i<arguments.length;i++){var a=arguments[i];c.appendChild(typeof a==='string'?document.createTextNode(a):a);}return c;}
+function drawOrderRows(box,list,emptyText,inBin){
+Array.prototype.slice.call(box.querySelectorAll('.trow,.empty')).forEach(function(n){n.remove();});
+if(!list.length){box.appendChild(el('div',emptyText,'empty'));return;}
+list.forEach(function(o){
+var row=el('div',undefined,'trow cols-o'+(fresh[o.id]?' fresh':''));
+row.appendChild(cell(el('b','#'+o.id),el('small',new Date(o.createdAt).toLocaleString('en-IN'))));
+row.appendChild(cell(el('b',o.name),el('small',o.phone+(o.email?' · '+o.email:'')),el('small',o.address+', '+o.city+', '+o.state+' – '+o.pincode)));
+row.appendChild(cell(o.lines.map(function(l){return l.qty+'× '+l.name;}).join(', ')));
+row.appendChild(cell(el('b',fmt(o.total)),el('small',o.fee?'incl. delivery '+fmt(o.fee):'free delivery')));
+var st=el('div',undefined,'cell');
+if(inBin||o.status==='cancelled'){st.appendChild(el('span',LABEL[o.status],'chip '+o.status));}
+else{var sel=el('select');sel.setAttribute('aria-label','Status of order '+o.id);
+['new','shipped','delivered','cancelled'].forEach(function(s){var op=el('option',LABEL[s]);op.value=s;if(s===o.status)op.selected=true;sel.appendChild(op);});
+sel.addEventListener('change',function(){
+if(sel.value==='cancelled'&&!confirm('Cancel order #'+o.id+' and put the items back in stock?')){sel.value=o.status;return;}
+api('PATCH','/api/admin/orders/'+o.id,{status:sel.value}).then(refresh).catch(function(e){fail(e);refresh();});});
+st.appendChild(sel);}
+row.appendChild(st);
+var a=el('div',undefined,'acts');
+if(inBin){
+var rs=el('button','Restore','btn sm');rs.addEventListener('click',function(){api('POST','/api/admin/orders/'+o.id+'/restore').then(refresh).catch(fail);});
+var fo=el('button','Delete forever','btn danger sm');fo.addEventListener('click',function(){if(confirm('Delete order #'+o.id+' forever? This cannot be undone.'))api('DELETE','/api/admin/orders/'+o.id+'/permanent').then(refresh).catch(fail);});
+a.appendChild(rs);a.appendChild(fo);}
+else{
+var rc=el('button','Receipt','btn ghost sm');rc.addEventListener('click',function(){download('/api/admin/orders/'+o.id+'/receipt','receipt-'+o.id+'.pdf');});
+var dl=el('button','Delete','btn danger sm');dl.addEventListener('click',function(){if(confirm('Move order #'+o.id+' to the recycle bin?\n\nStock is not changed. Use Cancelled status to put the items back in stock.'))api('DELETE','/api/admin/orders/'+o.id).then(refresh).catch(fail);});
+a.appendChild(rc);a.appendChild(dl);}
+row.appendChild(a);box.appendChild(row);});}
+function drawOrders(){
+var list=view==='all'?D.orders:D.orders.filter(function(o){return o.status===view;});
+$('#oTitle').textContent=(view==='all'?'All orders':TITLES[view])+' ('+list.length+')';
+drawOrderRows($('#olist'),list,view==='all'?'No orders yet.':'No '+LABEL[view].toLowerCase()+' orders.',false);}
+function drawBin(){$('#emptyBin').hidden=!D.bin.length;drawOrderRows($('#blist'),D.bin,'The recycle bin is empty.',true);}
+$('#xo').addEventListener('click',function(){download('/api/admin/export/orders.xlsx?status='+view,'orders-'+view+'.xlsx');});
+$('#xi').addEventListener('click',function(){download('/api/admin/export/items.xlsx?status='+view,'items-'+view+'.xlsx');});
+$('#emptyBin').addEventListener('click',function(){if(confirm('Delete everything in the recycle bin forever?'))api('POST','/api/admin/bin/empty').then(refresh).catch(fail);});
+
+/* ---- products ---- */
+function inp(type,val,label,w){var i=el('input');i.type=type;i.value=val;i.setAttribute('aria-label',label);if(type==='number'){i.min='0';i.step='1';}return i;}
+function drawProducts(){
+var box=$('#plist');box.textContent='';var cats={};
+D.products.forEach(function(p){
+cats[p.cat]=1;
+var row=el('div',undefined,'trow cols-p'+(p.visible?'':' off'));
+var img=el('img');img.className='thumb';img.src=p.img;img.alt='';
+var pic=el('button');pic.style.cssText='background:none;border:0;padding:0';pic.title='Change picture';pic.setAttribute('aria-label','Change picture of '+p.n);pic.appendChild(img);
+var file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/gif,image/webp';file.hidden=true;
+pic.addEventListener('click',function(){file.click();});
+file.addEventListener('change',function(){if(!file.files[0])return;upload(file.files[0]).then(function(u){return api('PUT','/api/admin/products/'+p.id,{img:u});}).then(refresh).catch(fail);});
+var pc=el('div',undefined,'cell');pc.appendChild(pic);pc.appendChild(file);
+if(p.custom){var rm=el('button','Use default','btn ghost sm');rm.style.marginTop='.3rem';rm.addEventListener('click',function(){api('PUT','/api/admin/products/'+p.id,{img:''}).then(refresh).catch(fail);});pc.appendChild(rm);}
+row.appendChild(pc);
+var n=inp('text',p.n,'Name'),d=inp('text',p.d,'Description'),c=inp('text',p.cat,'Category'),pr=inp('number',p.p,'Price'),s=inp('number',p.stock,'Stock');
+[n,d,c,pr,s].forEach(function(x){row.appendChild(x);});
+var a=el('div',undefined,'acts');
+var save=el('button','Save','btn sm');save.addEventListener('click',function(){api('PUT','/api/admin/products/'+p.id,{n:n.value,d:d.value,cat:c.value,p:Number(pr.value),stock:Number(s.value)}).then(refresh).catch(fail);});
+var tog=el('button',p.visible?'Hide':'Show','btn ghost sm');tog.addEventListener('click',function(){api('PATCH','/api/admin/products/'+p.id+'/visibility',{visible:!p.visible}).then(refresh).catch(fail);});
+var del=el('button','Delete','btn danger sm');del.addEventListener('click',function(){if(confirm('Delete '+p.n+'?'))api('DELETE','/api/admin/products/'+p.id).then(refresh).catch(fail);});
+if(p.stock<=5)a.appendChild(el('span','Low stock','chip new'));
+[save,tog,del].forEach(function(x){a.appendChild(x);});row.appendChild(a);
+box.appendChild(row);});
+if(!D.products.length)box.appendChild(el('div','No products yet. Add one above.','empty'));
+var dl=$('#cats');dl.textContent='';Object.keys(cats).forEach(function(k){var o=el('option');o.value=k;dl.appendChild(o);});}
+$('#aF').addEventListener('change',function(){var f=this.files[0];$('#aPrev').src=f?URL.createObjectURL(f):'/img/default.svg';});
+$('#addForm').addEventListener('submit',function(e){
+e.preventDefault();
+var f=$('#aF').files[0];
+(f?upload(f):Promise.resolve('')).then(function(u){
+var body={n:$('#aN').value,d:$('#aD').value,cat:$('#aC').value,p:Number($('#aP').value),stock:Number($('#aS').value)};
+if(u)body.img=u;return api('POST','/api/admin/products',body);})
+.then(function(){$('#addForm').reset();$('#aPrev').src='/img/default.svg';refresh();}).catch(fail);});
+
+/* ---- completed items ---- */
+function drawDone(){
+var box=$('#sold');box.textContent='';
+if(!D.sold.length)box.appendChild(el('div','Nothing has sold out yet.','empty'));
+else{var h=el('div',undefined,'thead cols-s');['Picture','Product','Price','Sold out on','Restock'].forEach(function(t){h.appendChild(el('span',t));});box.appendChild(h);}
+D.sold.forEach(function(s){
+var row=el('div',undefined,'trow cols-s'),img=el('img');img.className='thumb';img.src=s.img;img.alt='';
+row.appendChild(img);row.appendChild(cell(el('b',s.n),el('small',s.cat)));row.appendChild(cell(fmt(s.p)));
+row.appendChild(cell(new Date(s.soldAt).toLocaleString('en-IN')));
+var a=el('div',undefined,'acts'),n=inp('number','','New stock');n.min='1';n.placeholder='New stock';n.style.width='8rem';
+var rs=el('button','Restock','btn sm');rs.addEventListener('click',function(){api('POST','/api/admin/soldout/'+s.id+'/restock',{stock:Number(n.value)}).then(refresh).catch(fail);});
+var rm=el('button','Remove','btn danger sm');rm.addEventListener('click',function(){if(confirm('Remove '+s.n+' from this list for good?'))api('DELETE','/api/admin/soldout/'+s.id).then(refresh).catch(fail);});
+a.appendChild(n);a.appendChild(rs);a.appendChild(rm);row.appendChild(a);box.appendChild(row);});
+var agg={};D.orders.filter(function(o){return o.status==='delivered';}).forEach(function(o){o.lines.forEach(function(l){var k=l.name;agg[k]=agg[k]||{q:0,o:0,t:0};agg[k].q+=l.qty;agg[k].o++;agg[k].t+=l.qty*l.price;});});
+var d=$('#dlv');d.textContent='';var keys=Object.keys(agg).sort(function(a,b){return agg[b].q-agg[a].q;});
+if(!keys.length)d.appendChild(el('div','No delivered orders yet.','empty'));
+keys.forEach(function(k){var row=el('div',undefined,'trow cols-d');row.appendChild(cell(el('b',k)));row.appendChild(cell(String(agg[k].q)));row.appendChild(cell(String(agg[k].o)));row.appendChild(cell(el('b',fmt(agg[k].t))));d.appendChild(row);});}
+$('#xdo').addEventListener('click',function(){download('/api/admin/export/orders.xlsx?status=delivered','orders-delivered.xlsx');});
+$('#xdi').addEventListener('click',function(){download('/api/admin/export/items.xlsx?status=delivered','items-delivered.xlsx');});
+
+/* ---- password ---- */
+$('#pwForm').addEventListener('submit',function(e){
+e.preventDefault();var m=$('#pwMsg');m.className='';m.textContent='';
+if($('#pwNew').value!==$('#pwNew2').value){m.className='err';m.textContent='The new passwords do not match.';return;}
+api('POST','/api/admin/password',{current:$('#pwOld').value,new:$('#pwNew').value})
+.then(function(){$('#pwForm').reset();m.className='ok';m.textContent='Password changed. Other logged-in sessions were signed out.';})
+.catch(function(err){m.className='err';m.textContent=err.message;});});
+
+/* ---- load + login ---- */
+function load(){
+return Promise.all([api('GET','/api/admin/products'),api('GET','/api/admin/orders'),api('GET','/api/admin/orders?bin=1'),api('GET','/api/admin/soldout')])
+.then(function(r){D.products=r[0];D.orders=r[1];D.bin=r[2];D.sold=r[3];detect();});}
+function refresh(){return load().then(render).catch(function(e){if(token)fail(e);});}
+
+/* ---- live updates: new orders, sound, auto-refresh ---- */
+var fresh={},knownMax=null,lastSig=null,pollT=null,pending=false,unseen=false,toastT=null;
+var soundOn=true;try{soundOn=localStorage.getItem('sv_sound')!=='off';}catch(e){}
+var actx=null;
+function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}return actx;}
+['pointerdown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){audio();},{once:true});});
+/* a bright two-second notification: four rising notes that ring out */
+function ping(){
+var c=audio();if(!c||c.state!=='running')return false;
+var t0=c.currentTime+.02;
+[[784,0,.5],[988,.2,.5],[1175,.4,.7],[1568,.75,1.2]].forEach(function(n){
+var o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),st=t0+n[1],en=st+n[2];
+o.type='sine';o.frequency.value=n[0];o2.type='triangle';o2.frequency.value=n[0]*2;
+g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(.32,st+.015);g.gain.exponentialRampToValueAtTime(.0001,en);
+o.connect(g);o2.connect(g);g.connect(c.destination);o.start(st);o2.start(st);o.stop(en+.05);o2.stop(en+.05);});
+return true;}
+function setSound(on){soundOn=on;var b=$('#snd');b.textContent=on?'🔔 Sound on':'🔕 Sound off';b.setAttribute('aria-pressed',String(on));try{localStorage.setItem('sv_sound',on?'on':'off');}catch(e){}}
+$('#snd').addEventListener('click',function(){setSound(!soundOn);if(soundOn)ping();});
+setSound(soundOn);
+function maxId(){var m=0;D.orders.concat(D.bin).forEach(function(o){if(o.id>m)m=o.id;});return m;}
+function showToast(list){
+var t=$('#toast');t.textContent='';
+var b=el('b');var bell=el('span','🔔','bell');b.appendChild(bell);b.appendChild(document.createTextNode(list.length===1?' New order #'+list[0].id:' '+list.length+' new orders'));
+t.appendChild(b);
+t.appendChild(el('span',list.length===1?list[0].name+' · '+fmt(list[0].total)+' · '+(function(n){return n+(n===1?' item':' items');})(list[0].lines.reduce(function(a,l){return a+l.qty;},0)):'Latest: #'+list[0].id+' from '+list[0].name+' · '+fmt(list[0].total)));
+t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},8000);}
+$('#toast').addEventListener('click',function(){$('#toast').classList.remove('on');go('new');});
+function detect(){
+var m=maxId();
+if(knownMax===null){knownMax=m;return;}
+if(m<=knownMax)return;
+var fresh_=D.orders.filter(function(o){return o.id>knownMax;}).sort(function(a,b){return b.id-a.id;});
+knownMax=m;if(!fresh_.length)return;
+fresh_.forEach(function(o){fresh[o.id]=1;});setTimeout(function(){fresh={};},9000);
+var ok=soundOn?ping():true;
+showToast(fresh_);
+if(soundOn&&!ok)$('#toast').appendChild(el('span','Click anywhere on the page once to turn the sound on.'));
+if(document.hidden){unseen=true;document.title='🔔 New order! | Sugar Vault';}}
+function editing(){var a=document.activeElement;return !!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.closest('#plist,#olist,#latest,#blist,#sold'));}
+function softRefresh(){
+return load().then(function(){if(editing()){pending=true;drawNav();}else{pending=false;render();}}).catch(function(){});}
+document.addEventListener('focusout',function(){setTimeout(function(){if(pending&&!editing()){pending=false;render();}},300);});
+function resetTitle(){if(unseen&&!document.hidden){unseen=false;document.title=TITLES[view]+' | Sugar Vault';}}
+document.addEventListener('visibilitychange',resetTitle);window.addEventListener('focus',resetTitle);
+function poll(){
+if(!token)return;
+api('GET','/api/admin/pulse').then(function(p){
+if(lastSig===null){lastSig=p.sig;return;}
+if(p.sig===lastSig)return;
+lastSig=p.sig;return softRefresh();}).catch(function(){});}
+function startPolling(){clearInterval(pollT);lastSig=null;knownMax=null;pollT=setInterval(poll,4000);}
+
+/* ---- email panel ---- */
+function loadMail(){
+api('GET','/api/admin/mail').then(function(m){
+$('#mailInfo').textContent=m.configured?'Emails are sent from '+m.sender+'. New-order alerts also go to '+m.to+'.':'Email is not set up yet, so copies are saved in the outbox folder instead. Open mail.env, add the SMTP password, and restart.';
+if(m.last&&m.last.ok===false){var x=$('#mailMsg');x.className='err';x.textContent='Last email failed: '+m.last.error;}}).catch(function(){});}
+$('#mailTest').addEventListener('click',function(){
+var x=$('#mailMsg'),b=this;x.className='';x.textContent='Sending…';b.disabled=true;
+api('POST','/api/admin/mail/test').then(function(r){x.className='ok';x.textContent=r.saved?'Saved a test email in the outbox folder (SMTP is not set up yet).':'Test email sent to '+r.to+'. Check the inbox.';})
+.catch(function(e){x.className='err';x.textContent=e.message;}).then(function(){b.disabled=false;});});
+function logout(){clearInterval(pollT);token='';try{sessionStorage.removeItem('sv_token');}catch(e){}$('#shell').hidden=true;$('#login').hidden=false;}
+function enter(){$('#login').hidden=true;$('#shell').hidden=false;
+$('#whoName').textContent=me;$('#av').textContent=(me||'A').charAt(0).toUpperCase();go('dashboard');refresh();loadMail();startPolling();}
+$('#loginForm').addEventListener('submit',function(e){
+e.preventDefault();
+fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#user').value,password:$('#pw').value})})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error);return j;});})
+.then(function(j){token=j.token;me=j.username;try{sessionStorage.setItem('sv_token',token);sessionStorage.setItem('sv_user',me);}catch(x){}$('#pw').value='';$('#loginErr').textContent='';enter();})
+.catch(function(err){$('#loginErr').textContent=err.message;});});
+$('#logout').addEventListener('click',logout);
+if(token)enter();
+</script>
+</body>
+</html>

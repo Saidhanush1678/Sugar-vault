@@ -1,0 +1,434 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sugar Vault – candy &amp; chocolate store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffd1e3;--bg2:#ffe9b8;--ink:#3b1a14;--mute:#7a4a3f;--accent:#e2336b;--on-accent:#fff;--card:#fff;--line:#f0d5c8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg1:#2a1410;--bg2:#4a1f2e;--ink:#ffe9d6;--mute:#d9a99a;--accent:#ff7aa8;--on-accent:#2a1410;--card:#3a1c16;--line:#5a3328;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:400 16px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;min-height:100vh}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;transition:opacity .8s}
+body.shop #c{opacity:.6}
+h1,h2,h3{margin:0}
+.disp{font-family:"Bagel Fat One","Arial Rounded MT Bold",Impact,sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pill{background:var(--accent);color:var(--on-accent);border:0;font-weight:600;padding:.7rem 1.4rem;border-radius:999px}
+.pill:disabled{opacity:.6;cursor:wait}
+.wide{width:100%;margin-top:1rem}
+.mute{color:var(--mute);font-size:.92rem}
+/* entry page */
+#intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;transition:opacity .8s,transform .8s,filter .8s;pointer-events:none}
+#intro>*{pointer-events:auto}
+#intro h1{font-size:clamp(3.6rem,15vw,9rem);line-height:.95;animation:drop 1s cubic-bezier(.3,1.6,.5,1) both}
+#intro p{max-width:28em;color:var(--mute);margin:1.2rem 0 1.6rem;animation:fade 1s .5s both}
+#enter{font-size:1.15rem;padding:.9rem 2.2rem;animation:fade 1s .9s both,pulse 2.2s 2s infinite}
+#intro.leave{opacity:0;transform:scale(1.25);filter:blur(8px);pointer-events:none}
+@keyframes drop{from{transform:translateY(-120vh) rotate(-8deg)}to{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+/* store */
+#app{position:relative;z-index:2}
+header{position:sticky;top:0;z-index:3;display:flex;gap:.8rem;align-items:center;padding:calc(.7rem + env(safe-area-inset-top,0px)) 4vw .7rem;background:var(--accent);color:var(--on-accent)}
+#app.in header{animation:down .6s both}
+@keyframes down{from{transform:translateY(-100%)}to{transform:none}}
+.logo{font-size:1.5rem;white-space:nowrap}
+#sf{flex:1;display:flex;min-width:0}
+#q{flex:1;min-width:0;font:inherit;padding:.6rem 1rem;border:0;border-radius:999px;background:var(--card);color:var(--ink)}
+#cartbtn{background:none;border:2px solid var(--on-accent);color:var(--on-accent);font-weight:600;padding:.45rem 1rem;border-radius:999px;white-space:nowrap}
+#cats{display:flex;gap:.5rem;overflow-x:auto;padding:1rem 4vw .3rem}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.4rem 1rem;border-radius:999px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.strip{margin:.8rem 4vw 0;padding:.8rem 1.2rem;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 4vw 0}
+select{font:inherit;padding:.4rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;padding:1rem 4vw calc(4rem + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.9rem;display:flex;flex-direction:column;gap:.25rem}
+.card{transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;will-change:transform;position:relative}
+.card.rv{opacity:0}
+.card.pop{animation:rise3d .8s cubic-bezier(.2,.9,.3,1.2) backwards;animation-delay:calc(var(--d,0)*80ms)}
+@keyframes rise3d{from{opacity:0;transform:perspective(900px) translateY(60px) rotateX(35deg) scale(.9)}to{opacity:1;transform:none}}
+.card.tilt{transition:transform .08s linear,box-shadow .35s;box-shadow:0 24px 40px -18px rgba(60,20,30,.45)}
+.card .tile{transform:translateZ(34px);box-shadow:0 14px 22px -12px rgba(0,0,0,.4);transition:transform .35s}
+.card .tile img{animation:bob 4s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.4s)}
+@keyframes bob{50%{transform:translateY(-5px) scale(1.04)}}
+.card .glare{position:absolute;inset:0;border-radius:16px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.55),transparent 55%)}
+.card.tilt .glare{opacity:.5}
+.fly{position:fixed;z-index:9;border-radius:12px;object-fit:cover;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#cartbtn.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.2) rotate(-4deg)}60%{transform:scale(.95) rotate(3deg)}}
+header{perspective:800px}
+.tile{height:150px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--bg1),var(--bg2));margin-bottom:.4rem}
+.tile img,.thumb{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{font-size:1rem}
+.desc{margin:0;color:var(--mute);font-size:.9rem}
+.price{font-weight:600;font-size:1.2rem;margin-top:.2rem}
+.low{color:var(--accent);font-weight:600;font-size:.85rem}
+.ctl{margin-top:auto;padding-top:.4rem}
+.add{width:100%;background:var(--accent);color:var(--on-accent);border:0;font-weight:600;padding:.55rem;border-radius:999px}
+.empty{grid-column:1/-1;text-align:center;padding:3rem 1rem}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:6;background:var(--card);color:var(--ink);padding:calc(1rem + env(safe-area-inset-top,0px)) 1.3rem calc(1.3rem + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .3s,visibility .3s;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+#drawer.open{transform:none;visibility:visible}
+#drawer h2{font-size:1.9rem;margin:.2rem 0 1rem;font-family:"Bagel Fat One","Arial Rounded MT Bold",sans-serif;font-weight:400}
+.x{float:right;background:none;border:0;color:var(--ink);font-size:1.8rem;line-height:1}
+.link{background:none;border:0;color:var(--accent);font-weight:600;padding:0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:.6rem}
+.step{display:flex;align-items:center;justify-content:space-between;border:2px solid var(--accent);border-radius:999px;padding:.15rem}
+.step span{font-weight:700;min-width:2ch;text-align:center}
+.step .q{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+.thumb-s{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:var(--bg1)}
+.thumb-s img{width:100%;height:100%;object-fit:cover;display:block}
+.li{display:flex;gap:.7rem;align-items:center;min-width:0}
+.more{margin-top:1.2rem}.more h3{font-size:1.05rem;margin-bottom:.2rem}
+.sug{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.sug .addm{background:none;border:2px solid var(--accent);color:var(--ink);font-weight:600;border-radius:999px;padding:.25rem .9rem;white-space:nowrap}
+.q{width:1.9rem;height:1.9rem;border-radius:50%;border:2px solid var(--accent);background:none;color:var(--ink);font-weight:600}
+.sum{margin-top:1rem}.sum div{display:flex;justify-content:space-between;padding:.15rem 0}
+.sum .t{font-weight:600;font-size:1.2rem;border-top:1px solid var(--line);margin-top:.3rem;padding-top:.5rem}
+form label{display:block;margin:.6rem 0;font-weight:600;font-size:.9rem}
+form input,form textarea{display:block;width:100%;margin-top:.2rem;font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--bg1);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:1rem 0 0;padding:.6rem .9rem}
+fieldset label{font-weight:400;display:flex;gap:.5rem;align-items:center;margin:.3rem 0}
+fieldset input{width:auto;margin:0}
+.err{color:var(--accent);font-weight:600;min-height:1.4em}
+#note{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;z-index:7;background:var(--ink);color:var(--card);padding:.6rem 1.2rem;border-radius:999px;transition:.3s;pointer-events:none}
+#note.on{transform:translate(-50%,0);opacity:1}
+.hint{position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom,0px));right:1.2rem;z-index:6;font-size:.85rem;color:var(--mute)}
+.badge{position:absolute;top:-8px;right:-6px;z-index:2;transform:translateZ(60px) rotate(8deg);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .7rem;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.3);animation:wob 1.6s ease-in-out infinite}
+@keyframes wob{50%{transform:translateZ(60px) rotate(-6deg) scale(1.1)}}
+/* 3D gift box on the order-placed screen */
+.giftwrap{perspective:700px;height:150px;display:grid;place-items:center;animation:giftpop 1s cubic-bezier(.3,1.5,.5,1) both}
+.gift{position:relative;width:80px;height:80px;transform-style:preserve-3d;animation:giftspin 7s linear infinite}
+.gift i{position:absolute;inset:0;border:2px solid rgba(0,0,0,.14);background:linear-gradient(90deg,transparent 40%,#ffd23f 40% 60%,transparent 60%),linear-gradient(0deg,transparent 40%,#ffd23f 40% 60%,transparent 60%),var(--accent)}
+.gift i:nth-child(1){transform:translateZ(40px)}
+.gift i:nth-child(2){transform:rotateY(180deg) translateZ(40px)}
+.gift i:nth-child(3){transform:rotateY(90deg) translateZ(40px)}
+.gift i:nth-child(4){transform:rotateY(-90deg) translateZ(40px)}
+.gift i:nth-child(5){transform:rotateX(90deg) translateZ(40px)}
+.gift i:nth-child(6){transform:rotateX(-90deg) translateZ(40px)}
+@keyframes giftspin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+@keyframes giftpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+#dbody.sw>*{animation:slide3d .5s both}
+#dbody.sw>*:nth-child(2){animation-delay:.05s}#dbody.sw>*:nth-child(3){animation-delay:.1s}#dbody.sw>*:nth-child(4){animation-delay:.15s}
+@keyframes slide3d{from{opacity:0;transform:perspective(700px) rotateY(-25deg) translateX(30px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.logo{display:none}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<div id="intro">
+<h1 class="disp">Sugar<br>Vault</h1>
+<p>Chocolates, candies, toffees and lollipops, delivered to your door. Pay cash when it arrives.</p>
+<button class="pill" id="enter">Enter the store</button>
+</div>
+
+<div id="app" hidden>
+<header>
+<span class="logo disp">Sugar Vault</span>
+<form id="sf" role="search" onsubmit="return false"><input id="q" type="search" placeholder="Search chocolates, gums, toffees" aria-label="Search products"></form>
+<button id="cartbtn" aria-label="Open cart">Cart (0)</button>
+</header>
+<nav id="cats" aria-label="Categories"></nav>
+<div class="strip" id="strip">Free delivery on orders over ₹499 · Cash on delivery available</div>
+<div class="bar"><span id="count" class="mute" aria-live="polite"></span>
+<label class="mute">Sort <select id="sort"><option value="featured">Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></label></div>
+<main id="grid"></main>
+</div>
+
+<aside id="drawer" aria-label="Cart and checkout"><button class="x" id="close" aria-label="Close">×</button><div id="dbody"></div></aside>
+<div id="note" role="status"></div>
+<div class="hint">Drag to spin</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+try{
+var canvas=document.getElementById('c');
+var r=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var scene=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=10;
+scene.add(new THREE.HemisphereLight(0xffffff,0x884455,.95));
+var dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(4,6,8);scene.add(dl);
+function M(c,ro,me){return new THREE.MeshStandardMaterial({color:c,roughness:ro,metalness:me||0});}
+function bar(col){var g=new THREE.Group(),m=M(col,.35);
+for(var i=0;i<2;i++)for(var j=0;j<3;j++){var b=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,.22),m);b.position.set(i*.56-.28,j*.56-.56,0);g.add(b);}
+return g;}
+function ball(col){return new THREE.Mesh(new THREE.SphereGeometry(.5,32,24),M(col,.15,.1));}
+function wrapped(col,wrap){var g=new THREE.Group(),m=M(col,.3);
+var b=new THREE.Mesh(new THREE.SphereGeometry(.35,24,16),m);b.scale.set(1.5,1,1);g.add(b);
+var w=M(wrap,.4);
+[1,-1].forEach(function(s){var c=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,16),w);c.rotation.z=s*-Math.PI/2;c.position.x=s*.7;g.add(c);});
+return g;}
+function pop(col,ring){var g=new THREE.Group();
+var d=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.12,32),M(col,.2));d.rotation.x=Math.PI/2;g.add(d);
+var t=new THREE.Mesh(new THREE.TorusGeometry(.3,.06,12,32),M(ring,.3));g.add(t);
+var s=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.1,8),M(0xffffff,.6));s.position.y=-.8;g.add(s);
+return g;}
+var makers=[
+function(){return bar(0x4a2512);},
+function(){return bar(0x7a4326);},
+function(){return ball(0xff3d7f);},
+function(){return ball(0x38d6b0);},
+function(){return ball(0xffb62e);},
+function(){return wrapped(0xe2336b,0xffd23f);},
+function(){return wrapped(0x3aa6ff,0xffffff);},
+function(){return pop(0xff6fa5,0xffffff);},
+function(){return pop(0x9b5cff,0xffe14d);}
+];
+var shelf=new THREE.Group();scene.add(shelf);
+var items=[];
+for(var i=0;i<22;i++){
+var o=makers[i%makers.length]();
+var a=i*2.399, rad=2.5+(i%5)*1.2;
+o.position.set(Math.cos(a)*rad*1.5,((i*37)%11-5)*.75,Math.sin(a)*rad*.55-1.5);
+o.userData={sp:.2+(i%7)*.07,ph:i,by:o.position.y};
+o.rotation.set(i,i*1.3,0);
+o.scale.setScalar(.8+(i%4)*.18);
+shelf.add(o);items.push(o);}
+var hero=new THREE.Group();scene.add(hero);hero.rotation.z=.3;
+var ring=new THREE.Group();hero.add(ring);
+for(var k=0;k<10;k++){var hc=makers[(k*2+1)%makers.length]();hc.scale.setScalar(.95+(k%3)*.2);var ha=k/10*Math.PI*2;
+hc.position.set(Math.cos(ha)*5.2,Math.sin(ha*3)*.5,Math.sin(ha)*5.2);hc.userData={sp:.6+(k%4)*.2};ring.add(hc);}
+hero.position.set(0,0,-1);
+var heroS=0,heroT=1,camPush=0;
+window.svHero=function(on,instant){heroT=on?1:0;if(instant)heroS=heroT;};
+window.svZoom=function(){camPush=1;};
+var mx=0,my=0,drag=false,lx=0,vy=0,ry=0;
+window.addEventListener('pointermove',function(e){
+mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);
+if(drag){vy+=(e.clientX-lx)*.0006;lx=e.clientX;}});
+window.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;});
+window.addEventListener('pointerup',function(){drag=false;});
+function size(){var w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener('resize',size);size();
+window.svKick=function(){vy+=.05;};
+var bits=[];
+window.svBurst=function(){
+for(var i=0;i<46;i++){var o=makers[i%makers.length]();o.scale.setScalar(.35+Math.random()*.35);
+o.position.set((Math.random()-.5)*4,6+Math.random()*3,2+Math.random()*3);
+o.userData={v:new THREE.Vector3((Math.random()-.5)*.06,-.03-Math.random()*.06,(Math.random()-.5)*.02),r:new THREE.Vector3(Math.random()*.1,Math.random()*.1,Math.random()*.1),life:260};
+scene.add(o);bits.push(o);}
+vy+=.08;};
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(t){
+t*=.001;
+vy*=.95;ry+=vy+(still?0:.0015);
+shelf.rotation.y=ry+mx*.3;
+heroS+=(heroT-heroS)*.06;hero.visible=heroS>.01;
+if(hero.visible){hero.scale.setScalar(heroS*(1+(1-heroS)*1.5));ring.rotation.y+=still?0:(.012+camPush*.08);hero.rotation.x=.35+my*.4;hero.rotation.y=mx*.5;
+ring.children.forEach(function(c){c.rotation.x+=.02*c.userData.sp;c.rotation.y+=.03*c.userData.sp;});}
+camPush*=.94;cam.position.z=10-camPush*3.5;
+shelf.position.y=scrollY*.004;
+cam.position.y=-my*.8;cam.lookAt(0,0,-1);
+if(!still)items.forEach(function(o){
+o.rotation.x+=.004*o.userData.sp*5;o.rotation.y+=.006*o.userData.sp*5;
+o.position.y=o.userData.by+Math.sin(t*o.userData.sp*3+o.userData.ph)*.25;});
+for(var k=bits.length-1;k>=0;k--){var b=bits[k],u=b.userData;b.position.add(u.v);b.rotation.x+=u.r.x;b.rotation.y+=u.r.y;b.rotation.z+=u.r.z;if(--u.life<=0||b.position.y<-8){scene.remove(b);bits.splice(k,1);}}
+r.render(scene,cam);requestAnimationFrame(tick);}
+requestAnimationFrame(tick);
+}catch(e){document.querySelector('.hint').textContent='3D view needs WebGL.';}
+})();
+</script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);};
+var P=[],cart={},cat='All',query='',sort='featured',cfg={freeOver:499,fee:40},freshIds={},dview='',sig='';
+var fmt=function(n){return '₹'+Number(n).toLocaleString('en-IN');};
+function el(t,txt,cls){var e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;}
+var noteT;
+function note(t){var n=$('#note');n.textContent=t;n.classList.add('on');clearTimeout(noteT);noteT=setTimeout(function(){n.classList.remove('on');},2200);}
+function find(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i];}
+function clamp(){Object.keys(cart).forEach(function(k){var p=find(Number(k));if(!p||p.stock<1)delete cart[k];else cart[k]=Math.min(cart[k],p.stock);});}
+function totals(){var s=0,n=0;Object.keys(cart).forEach(function(k){var p=find(Number(k));s+=p.p*cart[k];n+=cart[k];});var f=s===0?0:(s>=cfg.freeOver?0:cfg.fee);return {n:n,sub:s,fee:f,total:s+f};}
+function cartBtn(){$('#cartbtn').textContent='Cart ('+totals().n+')';}
+
+/* ---- products ---- */
+function load(){
+return Promise.all([fetch('/api/products').then(function(r){return r.json();}),fetch('/api/config').then(function(r){return r.json();})])
+.then(function(r){P=r[0];sig=JSON.stringify(P);cfg=r[1];clamp();drawCats();drawGrid();cartBtn();$('#strip').textContent='Free delivery on orders over '+fmt(cfg.freeOver)+' · Cash on delivery available';})
+.catch(function(){$('#grid').textContent='Could not load products. Make sure the server is running.';});}
+/* ---- live refresh: new or changed products show up without reloading ---- */
+function poll(){
+if(document.hidden||$('#app').hidden)return;
+fetch('/api/products',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(list){
+if(!list)return;var s=JSON.stringify(list);if(s===sig)return;sig=s;
+var old={};P.forEach(function(p){old[p.id]=1;});var added=list.filter(function(p){return !old[p.id];});
+var before=Object.keys(cart).length+':'+totals().n;
+P=list;clamp();
+added.forEach(function(p){freshIds[p.id]=1;});
+drawCats();drawGrid(true);cartBtn();
+if(added.length){note(added.length===1?'New in the shop: '+added[0].n:added.length+' new items just arrived');if(window.svKick)window.svKick();}
+else if(before!==Object.keys(cart).length+':'+totals().n)note('Your cart was updated to match the stock');
+if(dview==='cart')viewCart();
+}).catch(function(){});}
+setInterval(poll,5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
+function drawCats(){
+var set=['All'];P.forEach(function(p){if(set.indexOf(p.cat)<0)set.push(p.cat);});
+if(set.indexOf(cat)<0)cat='All';
+var nav=$('#cats');nav.textContent='';
+set.forEach(function(c){var b=el('button',c,'chip'+(c===cat?' on':''));b.setAttribute('aria-pressed',String(c===cat));b.addEventListener('click',function(){cat=c;drawCats();drawGrid();});nav.appendChild(b);});}
+function drawGrid(quiet){
+var q=query.trim().toLowerCase();
+var l=P.filter(function(x){return (cat==='All'||x.cat===cat)&&(!q||(x.n+' '+x.d+' '+x.cat).toLowerCase().indexOf(q)>-1);});
+if(sort==='lo')l.sort(function(a,b){return a.p-b.p;});else if(sort==='hi')l.sort(function(a,b){return b.p-a.p;});
+var g=$('#grid');g.textContent='';
+$('#count').textContent=l.length+(l.length===1?' item':' items');
+if(!l.length){g.appendChild(el('p',q?'Nothing matches “'+query.trim()+'”. Try another word.':'No products in this category right now.','empty mute'));return;}
+l.forEach(function(p,i){
+var isNew=!!freshIds[p.id];var c=el('article',undefined,isNew?'card pop':(quiet?'card':'card rv'));if(isNew)c.appendChild(el('span','New','badge'));c.style.setProperty('--i',i);c.style.setProperty('--d',String(i%4));
+var t=el('div',undefined,'tile'),im=el('img');im.src=p.img;im.alt='';im.loading='lazy';t.appendChild(im);c.appendChild(t);
+c.appendChild(el('h3',p.n));c.appendChild(el('p',p.d,'desc'));c.appendChild(el('div',fmt(p.p),'price'));
+if(p.stock<=5)c.appendChild(el('div','Only '+p.stock+' left','low'));
+var box=el('div',undefined,'ctl');c.appendChild(box);ctl(p,box);c.appendChild(el('div',undefined,'glare'));tilt(c);g.appendChild(c);if(isNew||quiet)return;if(io)io.observe(c);else c.classList.remove('rv');});freshIds={};}
+var io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('rv');e.target.classList.add('pop');io.unobserve(e.target);}});},{threshold:.08}):null;
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tilt(c){
+if(still)return;
+c.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;
+var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+c.classList.add('tilt');c.style.transform='perspective(800px) rotateY('+((x-.5)*16).toFixed(2)+'deg) rotateX('+((.5-y)*14).toFixed(2)+'deg) translateY(-6px)';
+c.style.setProperty('--gx',(x*100)+'%');c.style.setProperty('--gy',(y*100)+'%');});
+c.addEventListener('pointerleave',function(){c.classList.remove('tilt');c.style.transform='';});}
+function fly(src){
+if(still||!src)return;
+var a=src.getBoundingClientRect(),b=$('#cartbtn').getBoundingClientRect(),f=document.createElement('img');
+f.src=src.src;f.className='fly';f.alt='';f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px';document.body.appendChild(f);
+var dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
+var an=f.animate([{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-80)+'px) scale(.55) rotate(180deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.06) rotate(420deg)',opacity:.4}],{duration:750,easing:'cubic-bezier(.4,.1,.3,1)'});
+an.onfinish=function(){f.remove();var cb=$('#cartbtn');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');};}
+function setQty(id,n){var p=find(id);if(n>p.stock){note('Only '+p.stock+' available');n=p.stock;}if(n<=0)delete cart[id];else cart[id]=n;cartBtn();}
+function ctl(p,box,focus){
+box.textContent='';var q=cart[p.id]||0,f;
+if(!q){var b=el('button','Add to cart','pill add');b.addEventListener('click',function(){add(p.id);fly(box.parentNode.querySelector('.tile img'));ctl(p,box,'plus');});box.appendChild(b);f=b;}
+else{var s=el('div',undefined,'step');
+var m=el('button','−','q');m.setAttribute('aria-label','Remove one '+p.n);
+m.addEventListener('click',function(){setQty(p.id,q-1);ctl(p,box,'minus');});
+var pl=el('button','+','q');pl.setAttribute('aria-label','Add one '+p.n);
+pl.addEventListener('click',function(){setQty(p.id,q+1);fly(box.parentNode.querySelector('.tile img'));ctl(p,box,'plus');});
+var n=el('span',String(q));n.setAttribute('aria-label',q+' in cart');
+s.appendChild(m);s.appendChild(n);s.appendChild(pl);box.appendChild(s);f=focus==='minus'?m:pl;}
+if(focus&&f)f.focus();}
+function add(id){var p=find(id),cur=cart[id]||0;
+if(cur>=p.stock){note('Only '+p.stock+' available');return;}
+cart[id]=cur+1;cartBtn();if(window.svKick)window.svKick();note(p.n+' added to cart');}
+function rerender(){drawGrid();}
+$('#q').addEventListener('input',function(e){query=e.target.value;drawGrid();});
+$('#sort').addEventListener('change',function(e){sort=e.target.value;drawGrid();});
+
+/* ---- drawer: cart, delivery details, confirmation ---- */
+function swap(){var b=$('#dbody');b.classList.remove('sw');void b.offsetWidth;b.classList.add('sw');setTimeout(function(){b.classList.remove('sw');},700);}
+function openDrawer(){$('#drawer').classList.add('open');swap();$('#close').focus();}
+function closeDrawer(){$('#drawer').classList.remove('open');dview='';drawGrid(true);}
+function summary(t){
+var s=el('div',undefined,'sum');
+[['Subtotal',fmt(t.sub)],['Delivery',t.fee?fmt(t.fee):'FREE']].forEach(function(r){var d=el('div');d.appendChild(el('span',r[0]));d.appendChild(el('span',r[1]));s.appendChild(d);});
+var tot=el('div',undefined,'t');tot.appendChild(el('span','Total'));tot.appendChild(el('span',fmt(t.total)));s.appendChild(tot);
+if(t.fee)s.appendChild(el('p','Add '+fmt(cfg.freeOver-t.sub)+' more for free delivery.','mute'));
+return s;}
+function viewCart(){
+dview='cart';
+var b=$('#dbody');b.textContent='';b.appendChild(el('h2','Your cart'));
+var t=totals();
+if(!t.n){b.appendChild(el('p','Your cart is empty. Add something sweet.','mute'));return;}
+Object.keys(cart).forEach(function(k){
+var p=find(Number(k)),q=cart[k],row=el('div',undefined,'line');
+var li=el('div',undefined,'li'),th=el('div',undefined,'thumb-s'),ti=el('img');ti.src=p.img;ti.alt='';th.appendChild(ti);li.appendChild(th);
+var info=el('div');info.appendChild(el('b',p.n));info.appendChild(el('div',fmt(p.p)+' each','mute'));li.appendChild(info);row.appendChild(li);
+var qty=el('div',undefined,'qty');
+var m=el('button','−','q');m.setAttribute('aria-label','Remove one '+p.n);
+m.addEventListener('click',function(){setQty(Number(k),q-1);viewCart();});
+var pl=el('button','+','q');pl.setAttribute('aria-label','Add one '+p.n);
+pl.addEventListener('click',function(){setQty(Number(k),q+1);viewCart();});
+qty.appendChild(m);qty.appendChild(el('span',String(q)));qty.appendChild(pl);row.appendChild(qty);b.appendChild(row);});
+var rank=function(p){return p.cat==='Chocolates'?0:p.cat==='Extras'?1:2;};
+var sug=P.filter(function(p){return !cart[p.id]&&p.stock>0;}).sort(function(a,b){return rank(a)-rank(b);}).slice(0,5);
+if(sug.length){var more=el('div',undefined,'more');more.appendChild(el('h3','Add more chocolates and extras'));
+sug.forEach(function(p){var r=el('div',undefined,'sug'),l=el('div',undefined,'li'),th=el('div',undefined,'thumb-s'),im=el('img');im.src=p.img;im.alt='';th.appendChild(im);l.appendChild(th);
+var inf=el('div');inf.appendChild(el('b',p.n));inf.appendChild(el('div',fmt(p.p)+(p.cat==='Extras'?' · extra':''),'mute'));l.appendChild(inf);r.appendChild(l);
+var ab=el('button','+ Add','addm');ab.setAttribute('aria-label','Add '+p.n+' to cart');ab.addEventListener('click',function(){add(p.id);viewCart();});r.appendChild(ab);more.appendChild(r);});
+b.appendChild(more);}
+b.appendChild(summary(t));
+var go=el('button','Checkout','pill wide');go.addEventListener('click',viewCheckout);b.appendChild(go);}
+function eta(){var f=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});};return f(3)+' – '+f(5);}
+function viewCheckout(){
+dview='checkout';swap();
+var b=$('#dbody');b.textContent='';var t=totals();
+if(!t.n){viewCart();return;}
+var back=el('button','← Back to cart','link');back.addEventListener('click',viewCart);b.appendChild(back);
+b.appendChild(el('h2','Delivery details'));
+var f=el('form');f.id='co';
+f.innerHTML='<label>Full name<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>'
++'<label>Email (for order updates and your receipt)<input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"></label>'
++'<label>Mobile number<input name="phone" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" autocomplete="tel-national"></label>'
++'<div class="two"><label>Pincode<input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6-digit pincode" autocomplete="postal-code"></label>'
++'<label>City<input name="city" required minlength="2" maxlength="60" autocomplete="address-level2"></label></div>'
++'<label>State<input name="state" required minlength="2" maxlength="60" autocomplete="address-level1"></label>'
++'<label>Address (house no., street, landmark)<textarea name="address" rows="3" required minlength="5" maxlength="200" autocomplete="street-address"></textarea></label>'
++'<fieldset><legend>Payment</legend><label><input type="radio" name="pay" checked> Cash on delivery</label>'
++'<label class="mute"><input type="radio" name="pay" disabled> UPI / cards (coming soon)</label></fieldset>'
++'<p class="mute">Estimated delivery: <b>'+eta()+'</b>. Pay in cash when the order arrives.</p>'
++'<div id="sumbox"></div><p class="err" id="err" role="alert"></p>'
++'<button class="pill wide" id="place" type="submit">Place order (cash on delivery)</button>';
+b.appendChild(f);$('#sumbox').appendChild(summary(t));
+f.addEventListener('submit',function(e){
+e.preventDefault();
+var d=new FormData(f),cust={};
+['name','phone','email','pincode','city','state','address'].forEach(function(k){cust[k]=String(d.get(k)||'').trim();});
+var items=Object.keys(cart).map(function(k){return {id:Number(k),qty:cart[k]};});
+var btn=$('#place');btn.disabled=true;$('#err').textContent='';
+fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items,customer:cust,payment:'COD'})})
+.then(function(r){return r.json().then(function(j){if(!r.ok)throw {msg:j.error,reload:r.status===409};return j;});})
+.then(function(j){cart={};cartBtn();load();viewDone(j,cust);if(window.svBurst)window.svBurst();})
+.catch(function(err){btn.disabled=false;$('#err').textContent=(err&&err.msg)||'Could not place the order. Try again.';if(err&&err.reload)load();});});}
+function viewDone(j,c){
+dview='done';swap();
+var b=$('#dbody');b.textContent='';
+var gw=el('div',undefined,'giftwrap');gw.setAttribute('aria-hidden','true');var gb=el('div',undefined,'gift');for(var gi=0;gi<6;gi++)gb.appendChild(el('i'));gw.appendChild(gb);b.appendChild(gw);
+b.appendChild(el('h2','Order placed'));
+b.appendChild(el('p','Order #'+j.id+'. Thank you, '+c.name+'!'));
+b.appendChild(el('p','Pay '+fmt(j.total)+' in cash when it arrives.'));
+b.appendChild(el('p','Arriving: '+j.eta));
+b.appendChild(el('p',c.address+', '+c.city+', '+c.state+' – '+c.pincode+'. Phone '+c.phone,'mute'));
+b.appendChild(el('p','We are emailing your confirmation and receipt to '+c.email+'. You will also get an email whenever the status changes.','mute'));
+var rc=el('button','Download payment receipt (PDF)','pill wide');
+rc.addEventListener('click',function(){
+fetch('/api/orders/'+j.id+'/receipt?phone='+encodeURIComponent(c.phone)).then(function(r){if(!r.ok)throw new Error();return r.blob();})
+.then(function(bl){var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download='receipt-'+j.id+'.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);})
+.catch(function(){note('Could not download the receipt. Try again.');});});
+b.appendChild(rc);
+var k=el('button','Continue shopping','pill wide');k.addEventListener('click',closeDrawer);b.appendChild(k);}
+$('#cartbtn').addEventListener('click',function(){viewCart();openDrawer();});
+$('#close').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();}); 
+/* ---- entry page, then homepage ---- */
+function showApp(){
+$('#intro').hidden=true;$('#app').hidden=false;$('.hint').hidden=true;
+document.body.classList.add('shop');
+$('#app').classList.add('in');
+setTimeout(function(){$('#app').classList.remove('in');},2600);
+try{sessionStorage.setItem('sv_seen','1');}catch(e){}}
+function enter(skip){
+if(skip){if(window.svHero)window.svHero(false,true);showApp();return;}
+$('#intro').classList.add('leave');
+if(window.svZoom)window.svZoom();if(window.svHero)setTimeout(function(){window.svHero(false);},500);
+if(window.svKick){window.svKick();setTimeout(window.svKick,150);setTimeout(window.svKick,300);}
+setTimeout(showApp,850);}
+$('#enter').addEventListener('click',function(){enter(false);});
+var seen=false;try{seen=sessionStorage.getItem('sv_seen')==='1';}catch(e){}
+load();
+if(seen)enter(true);
+})();
+</script>
+</body>
+</html>
